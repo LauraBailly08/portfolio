@@ -139,13 +139,14 @@ const isActive = (href: string) => path.startsWith(href);
   .tab__icon {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 34px;
+    width: 26px;
+    height: 26px;
     flex: none;
+    color: var(--navy-2); /* trait bleu nuit : contraste fort sur blanc, ciel et rose */
   }
   .tab__icon :global(svg) {
-    max-height: 100%;
-    width: auto;
+    width: 100%;
+    height: 100%;
   }
 
   @media (max-width: 720px) {

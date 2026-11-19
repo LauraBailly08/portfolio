@@ -1,12 +1,13 @@
 ---
 /**
- * PAGE PROJETS — carrousel 3DS + liste détaillée (une ligne par projet),
- * pour que chaque projet soit présenté avec de vraies informations.
+ * PAGE PROJETS — un bouton permet de choisir la mise en page : carrousel 3DS (+ liste détaillée) ou grille de cartes.
+ * Sans JavaScript, le carrousel et la liste restent affichés (le bouton n'apparaît que si le script tourne).
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Tag from '@/components/Tag.astro';
 import Carousel3DS from '@/components/Carousel3DS.astro';
+import ProjetCard from '@/components/ProjetCard.astro';
 import AsciiEtoile from '@/components/AsciiEtoile.astro';
 
 const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b.data.ordre);
@@ -20,8 +21,24 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
     <AsciiEtoile class="page__ascii" />
     <header class="page__head">
       <Tag as="h1" id="projets-titre">Projets</Tag>
+      <div class="vue" role="group" aria-label="Mise en page des projets" data-vue-choix hidden>
+        <button type="button" class="vue__btn" data-vue="carrousel" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="7" y="5" width="10" height="14" rx="2" /><path d="M3 8v8M21 8v8" />
+          </svg>
+          Carrousel
+        </button>
+        <button type="button" class="vue__btn" data-vue="grille" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Grille
+        </button>
+      </div>
     </header>
 
+    <!-- Vue 1 : carrousel + liste détaillée -->
+    <div data-vue-panneau="carrousel">
     <Carousel3DS projets={projets} titreId="projets-titre" />
 
     <section class="list" aria-labelledby="liste-titre">
@@ -51,8 +68,43 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
         ))}
       </ol>
     </section>
+    </div>
+
+    <!-- Vue 2 : grille de cartes -->
+    <section class="grille" data-vue-panneau="grille" aria-labelledby="grille-titre" hidden>
+      <h2 id="grille-titre" class="sr-only">Grille des projets</h2>
+      <ul class="grille__liste">
+        {projets.map((p) => (
+          <li><ProjetCard projet={p} niveau="h3" /></li>
+        ))}
+      </ul>
+    </section>
   </div>
 </BaseLayout>
+
+<script>
+  // Choix de la mise en page : carrousel ou grille. Le choix est mémorisé (si le navigateur l'autorise).
+  const choix = document.querySelector<HTMLElement>('[data-vue-choix]');
+  const boutons = [...document.querySelectorAll<HTMLButtonElement>('[data-vue]')];
+  const panneaux = [...document.querySelectorAll<HTMLElement>('[data-vue-panneau]')];
+  const CLE = 'portfolio-vue-projets';
+
+  function afficher(vue: string) {
+    boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vue === vue)));
+    panneaux.forEach((p) => (p.hidden = p.dataset.vuePanneau !== vue));
+    // le carrousel se replace quand il redevient visible (il mesure ses jaquettes)
+    if (vue === 'carrousel') requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    try { localStorage.setItem(CLE, vue); } catch { /* stockage indisponible : sans conséquence */ }
+  }
+
+  if (choix) {
+    choix.hidden = false;
+    boutons.forEach((b) => b.addEventListener('click', () => afficher(b.dataset.vue!)));
+    let memo: string | null = null;
+    try { memo = localStorage.getItem(CLE); } catch { /* ignoré */ }
+    if (memo === 'grille') afficher('grille');
+  }
+</script>
 
 <style>
   .page {
@@ -74,6 +126,57 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: clamp(1rem, 3vw, 2rem);
+  }
+
+  /* Bouton de choix de la mise en page */
+  .vue {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.3rem;
+    border: 2px solid rgb(255 255 255 / 0.35);
+    border-radius: 999px;
+  }
+  .vue[hidden] { display: none; }
+  .vue__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.4rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--white);
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .vue__btn:hover { background: rgb(255 255 255 / 0.15); }
+  .vue__btn[aria-pressed='true'] {
+    background: var(--white);
+    color: var(--navy);
+  }
+  .vue__btn:focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 2px;
+  }
+  .grille[hidden], [data-vue-panneau][hidden] { display: none; }
+  .grille__liste {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 1000px) {
+    .grille__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .grille__liste { grid-template-columns: 1fr; }
+    .page__head { flex-wrap: wrap; gap: 1rem; }
   }
 
   .list {

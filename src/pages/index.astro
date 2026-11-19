@@ -2,7 +2,7 @@
 /**
  * PAGE D'ACCUEIL
  * 1. Hero : qui je suis + ce que je cherche (compris avant de scroller)
- * 2. Carrousel 3DS des projets
+ * 2. Les 3 projets les plus pertinents, mis en avant (le carrousel complet est sur la page Projets)
  * 3. À propos (résumé) sur fond rose
  * 4. Appel à l'action : CV / contact
  */
@@ -10,7 +10,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Tag from '@/components/Tag.astro';
-import Carousel3DS from '@/components/Carousel3DS.astro';
+import ProjetCard from '@/components/ProjetCard.astro';
 import heroFond from '@/assets/hero/fond-v3.png';
 import trait1 from '@/assets/hero/trait-1.png';
 import trait2 from '@/assets/hero/trait-2.png';
@@ -48,7 +48,10 @@ const traits = [
   { img: trait3, x: 41.513, y: 69.039, w: 28.621, d: 1.35 }, // rectangle autour de « UI-UX »
 ];
 
-const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b.data.ordre);
+// Les 3 projets mis en avant, dans cet ordre : dataviz (SAÉ 303), e-commerce (SAÉ 301), web app perso (MLP tcg)
+const A_LA_UNE = ['sae-303', 'sae-301', 'pony-diaries'];
+const tous = await getCollection('projets');
+const aLaUne = A_LA_UNE.map((id) => tous.find((p) => p.id === id)!);
 ---
 
 <BaseLayout>
@@ -103,10 +106,14 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
     </div>
   </section>
 
-  <!-- 2. PROJETS -->
-  <section id="projets" class="projets container">
-    <h2 id="projets-titre" class="sr-only">Mes projets</h2>
-    <Carousel3DS projets={projets} titreId="projets-titre" />
+  <!-- 2. PROJETS À LA UNE -->
+  <section id="projets" class="projets container" aria-labelledby="projets-titre">
+    <Tag as="h2" id="projets-titre" inclinaison={-3} class="projets__title">À la une</Tag>
+    <ul class="projets__grid">
+      {aLaUne.map((p) => (
+        <li><ProjetCard projet={p} niveau="h3" /></li>
+      ))}
+    </ul>
     <p class="projets__all">
       <a href="/projets/">Tous les projets en détail →</a>
     </p>
@@ -241,9 +248,29 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
     }
   }
 
-  /* ---------- Projets ---------- */
-  /* Ordinateur : le carrousel remonte sous le bas de l'image du hero (où il n'y a que les courbes),
-     pour réduire le vide entre « Voir mes projets » et la bulle */
+  /* ---------- Projets à la une ---------- */
+  .projets {
+    position: relative;
+    padding-block: clamp(2rem, 5vw, 4rem) var(--section);
+  }
+  .projets__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .projets__all {
+    margin-top: 2.5rem;
+    text-align: center;
+  }
+  .projets__all a {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-underline-offset: 6px;
+  }
   @media (min-width: 761px) {
     .hero {
       padding-bottom: 0;
@@ -254,24 +281,12 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
       width: min(112%, 95vh);
       justify-self: end;
     }
-    .projets {
-      margin-top: -80px;
-      padding-top: 0 !important;
-    }
   }
-  .projets {
-    position: relative;
-    padding-block: clamp(2rem, 5vw, 4rem) var(--section);
+  @media (max-width: 1000px) {
+    .projets__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .projets__all {
-    margin-top: 1.5rem;
-    text-align: center;
-  }
-  .projets__all a {
-    font-family: var(--font-title);
-    font-weight: 700;
-    font-size: 1.25rem;
-    text-underline-offset: 6px;
+  @media (max-width: 640px) {
+    .projets__grid { grid-template-columns: 1fr; }
   }
 
   /* ---------- À propos ---------- */
