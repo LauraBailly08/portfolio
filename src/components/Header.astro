@@ -114,14 +114,12 @@ const isActive = (href: string) => path.startsWith(href);
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -4px;
-    height: 4px;
+    top: 50%; /* recouvre le haut de l'onglet : aucun interstice possible */
+    z-index: -1; /* derrière le texte et l'icône */
+    bottom: -5px; /* descend 1 px sous la position de repos : pas de fente, même avec un zoom fractionnaire */
     background: inherit;
   }
-  /* Le troisième onglet est bleu ciel ; l'onglet actif est rose et se fond dans le trait */
-  .tabs li:nth-child(3) .tab:not(.tab--active) {
-    background: var(--sky);
-  }
+  /* Les trois onglets sont blancs ; l'onglet actif est rose et se fond dans le trait */
   .tab--active {
     background: var(--pink-light);
     font-weight: 700;
