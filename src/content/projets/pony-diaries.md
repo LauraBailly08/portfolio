@@ -15,7 +15,7 @@ competences: ["Astro", "PocketBase", "Base de données", "PWA", "Tailwind CSS", 
 
 jaquette: "../../assets/projets/pony-diaries/jaquette.svg"
 jaquetteAlt: "Logo de MLP tcg : un poney rose qui regarde par-dessus le bord, crinière et sabots sur fond rose clair"
-jaquetteFond: "#8b4562"
+jaquetteFond: "#FFF3F9"
 vitrine:
   - src: "../../assets/projets/pony-diaries/collection.jpg"
     alt: "Page « Toute ma collection » : mon classeur virtuel avec les cartes possédées, la wishlist et les filtres"
