@@ -13,8 +13,8 @@ resume: "Une appli web pour suivre sa collection de cartes My Little Pony, déve
 accroche: "MLP tcg est un site, installable aussi comme appli, pour suivre sa collection de cartes Kayou My Little Pony. Il regroupe les 2 469 cartes officielles avec leurs images, et permet d’ajouter ses cartes, de suivre sa progression par série, de gérer sa wishlist et ses doubles, et d’exposer ses cartes préférées dans une vitrine."
 competences: ["Astro", "PocketBase", "Base de données", "PWA", "Tailwind CSS", "UI design"]
 
-jaquette: "../../assets/projets/pony-diaries/jaquette.png"
-jaquetteAlt: "Icône de l’appli MLP tcg : un bouton de couture rose sur fond bordeaux"
+jaquette: "../../assets/projets/pony-diaries/jaquette.svg"
+jaquetteAlt: "Logo de MLP tcg : un poney rose qui regarde par-dessus le bord, crinière et sabots sur fond rose clair"
 jaquetteFond: "#8b4562"
 vitrine:
   - src: "../../assets/projets/pony-diaries/collection.jpg"
