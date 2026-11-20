@@ -1,0 +1,38 @@
+---
+/**
+ * LOGO ÉTOILE — pictogramme au choix, à poser à côté du nom ou seul.
+ * variante : 'pleine' | 'contour' | 'scintille' | 'trio' | 'ascii' | 'ascii-5'
+ * La couleur suit `color` : bleu par défaut, à changer en CSS (ex. color: var(--pink)).
+ * Décoratif par défaut (aria-hidden) ; si l'étoile est seule, donner un `titre`.
+ * Utilisation : <LogoEtoile variante="scintille" class="mon-logo" />
+ */
+import { etoile } from '@/lib/etoiles.js';
+
+interface Props {
+  variante?: 'pleine' | 'contour' | 'scintille' | 'trio' | 'ascii' | 'ascii-5';
+  titre?: string;
+  class?: string;
+}
+const { variante = 'pleine', titre, class: className } = Astro.props;
+const { viewBox, corps } = etoile(variante);
+---
+
+<svg
+  class:list={['logo-etoile', className]}
+  viewBox={viewBox}
+  role={titre ? 'img' : undefined}
+  aria-label={titre}
+  aria-hidden={titre ? undefined : 'true'}
+  focusable="false"
+  set:html={corps}
+/>
+
+<style>
+  .logo-etoile {
+    display: inline-block;
+    width: 1.6em; /* suit la taille de police du parent */
+    height: auto;
+    color: var(--blue); /* étoile bleue */
+    flex: none;
+  }
+</style>
