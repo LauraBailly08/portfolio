@@ -10,12 +10,13 @@ import type { CollectionEntry } from 'astro:content';
 interface Props {
   projet: CollectionEntry<'projets'>;
   niveau?: 'h2' | 'h3';
+  bulle?: boolean; // infos affichées dans une bulle au survol (comme le carrousel)
 }
-const { projet, niveau: Titre = 'h3' } = Astro.props;
+const { projet, niveau: Titre = 'h3', bulle = false } = Astro.props;
 const d = projet.data;
 ---
 
-<article class="pcard">
+<article class:list={['pcard', { 'pcard--bulle': bulle }]}>
   <div class="pcard__top">
     <span class="pcard__type">{d.typeCourt}</span>
     <span class="pcard__num" aria-hidden="true">{d.numero}</span>
@@ -32,11 +33,13 @@ const d = projet.data;
   <Titre class="pcard__title">
     <a href={`/projets/${projet.id}/`}>{d.titre}</a>
   </Titre>
-  <p class="pcard__info">{d.type} · {d.annee}</p>
-  <p class="pcard__resume">{d.resume}</p>
-  <ul class="pcard__skills" aria-label="Compétences">
-    {d.competences.slice(0, 3).map((c) => <li>{c}</li>)}
-  </ul>
+  <div class:list={['pcard__infos', { 'pcard__infos--bulle': bulle }]}>
+    <p class="pcard__info">{d.type} · {d.annee}</p>
+    <p class="pcard__resume">{d.resume}</p>
+    <ul class="pcard__skills" aria-label="Compétences">
+      {d.competences.slice(0, 3).map((c) => <li>{c}</li>)}
+    </ul>
+  </div>
   <span class="pcard__cta" aria-hidden="true">Voir le projet →</span>
 </article>
 
@@ -183,6 +186,60 @@ const d = projet.data;
     }
     .pcard:hover .pcard__visual {
       transform: none;
+    }
+  }
+  /* Infos dans une bulle au survol (même esprit que la bulle du carrousel).
+     Sans survol (tactile) : les infos restent affichées sous le titre. */
+  .pcard__infos {
+    display: contents;
+  }
+  @media (hover: hover) {
+    .pcard__infos--bulle {
+      display: block;
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 18px);
+      z-index: 5;
+      width: min(340px, 90vw);
+      padding: 1rem 1.3rem 1.1rem;
+      border-radius: 26px;
+      background: var(--white);
+      box-shadow: 0 12px 24px rgb(0 0 0 / 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 8px) scale(0.96);
+      transform-origin: 50% 100%;
+      transition: opacity 0.2s, transform 0.25s var(--ease-pop);
+    }
+    .pcard__infos--bulle::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -17px;
+      width: 36px;
+      height: 20px;
+      margin-left: -18px;
+      background: var(--white);
+      clip-path: path('M0 0H36L20.5 18.2C19.2 19.7 16.8 19.7 15.5 18.2L0 0Z');
+    }
+    .pcard--bulle:hover .pcard__infos--bulle,
+    .pcard--bulle:focus-within .pcard__infos--bulle {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .pcard__infos--bulle .pcard__info,
+    .pcard__infos--bulle .pcard__resume,
+    .pcard__infos--bulle .pcard__skills {
+      margin: 0;
+    }
+    .pcard__infos--bulle .pcard__info {
+      margin-bottom: 0.4rem;
+    }
+    .pcard__infos--bulle .pcard__resume {
+      font-size: 1rem;
+    }
+    .pcard__infos--bulle .pcard__skills {
+      margin-top: 0.6rem;
     }
   }
 </style>
