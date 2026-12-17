@@ -9,7 +9,6 @@
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Tag from '@/components/Tag.astro';
 import cartouche from '@/assets/decor/cartouche-vide.png';
@@ -38,22 +37,9 @@ const avecDefis = p.defis.length > 0;
 const num = { contexte: '01', role: '02', processus: '03', defis: '04', technique: avecDefis ? '05' : '04' };
 const poids = p.vitrine.reduce((n, v) => n + (v.src.width > v.src.height ? 2 : 1), 0) || 1; // les visuels en paysage prennent deux fois plus de place
 const ghost = (t: string) => `${t} · ${t} · ${t} · ${t} ·`;
-// Image de partage (LinkedIn, Instagram…) : la jaquette du projet, cadrée en 1200×630
-// (les jaquettes en SVG ne sont pas converties : elles gardent l'image générale du site)
-const imagePartage = p.jaquette.format === 'svg' ? null : await getImage({ src: p.jaquette, width: 1200, height: 630, fit: 'contain', background: p.jaquetteFond, format: 'png' });
 ---
 
-<BaseLayout titre={p.titre} description={`${p.titre} — ${p.type} (${p.annee}). ${p.resume}`} image={imagePartage?.src}>
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: p.titre,
-    description: p.resume,
-    genre: p.type,
-    dateCreated: String(p.annee),
-    creator: { '@type': 'Person', name: 'Laura Bailly' },
-    url: new URL(`/projets/${projet.id}/`, Astro.site).toString(),
-  })} />
+<BaseLayout titre={p.titre} description={`${p.titre} — ${p.type} (${p.annee}). ${p.resume}`}>
   <!-- INTRO -->
   <section class="intro container">
     <AsciiEtoile class="intro__ascii" />

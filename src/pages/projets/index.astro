@@ -1,6 +1,6 @@
 ---
 /**
- * PAGE PROJETS — un bouton permet de choisir UNE seule mise en page : carrousel 3DS ou grille de cartes.
+ * PAGE PROJETS — un bouton permet de choisir la mise en page : carrousel 3DS (+ liste détaillée) ou grille de cartes.
  * Sans JavaScript, le carrousel et la liste restent affichés (le bouton n'apparaît que si le script tourne).
  */
 import { getCollection } from 'astro:content';
@@ -15,24 +15,13 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
 
 <BaseLayout
   titre="Projets"
-  description="Les projets de Laura Bailly, étudiante en BUT MMI : Ça pèse combien ? (datavisualisation), TiK•TaK (site e-commerce), MLP tcg (web app), Noyaux d’ombre (site web) et Wenddy (web app LSF)."
+  description="Cinq projets présentés en profondeur : Noyaux d’ombre (site web), Wenddy (web app LSF), Ça pèse combien ? (datavisualisation) et MLP tcg (web app) et TiK•TaK (site e-commerce)."
 >
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Projets de Laura Bailly',
-    itemListElement: projets.map((p, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      url: new URL(`/projets/${p.id}/`, Astro.site).toString(),
-      name: p.data.titre,
-    })),
-  })} />
   <div class="page container">
     <AsciiEtoile class="page__ascii" />
     <header class="page__head">
       <Tag as="h1" id="projets-titre">Projets</Tag>
-      <div class="vue" role="group" aria-label="Choisir la mise en page des projets" data-vue-choix hidden>
+      <div class="vue" role="group" aria-label="Mise en page des projets" data-vue-choix hidden>
         <button type="button" class="vue__btn" data-vue="carrousel" aria-pressed="true">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <rect x="7" y="5" width="10" height="14" rx="2" /><path d="M3 8v8M21 8v8" />
@@ -48,10 +37,37 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
       </div>
     </header>
 
-    <!-- Vue 1 : carrousel (seul) -->
+    <!-- Vue 1 : carrousel + liste détaillée -->
     <div data-vue-panneau="carrousel">
     <Carousel3DS projets={projets} titreId="projets-titre" />
 
+    <section class="list" aria-labelledby="liste-titre">
+      <h2 id="liste-titre" class="sr-only">Liste des projets</h2>
+      <ol class="rows">
+        {projets.map((p) => (
+          <li class="row">
+            <span class="row__num" aria-hidden="true" data-n={p.data.numero}></span>
+            <div class="row__body">
+              <p class="row__meta">
+                <span class="row__badge">{p.data.cadre.split(' · ')[0]}</span>
+                <span>{p.data.annee} · {p.data.type}</span>
+              </p>
+              <h3 class="row__title">
+                <a href={`/projets/${p.id}/`}>{p.data.titre}</a>
+              </h3>
+              <p class="row__resume">{p.data.resume}</p>
+              <ul class="chips row__skills" aria-label="Compétences">
+                {p.data.competences.slice(0, 4).map((c) => <li>{c}</li>)}
+              </ul>
+            </div>
+            <svg class="row__plus" viewBox="0 0 52 52" aria-hidden="true">
+              <circle cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="3" />
+              <path d="M26 15v22M15 26h22" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </li>
+        ))}
+      </ol>
+    </section>
     </div>
 
     <!-- Vue 2 : grille de cartes -->
@@ -163,4 +179,99 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
     .page__head { flex-wrap: wrap; gap: 1rem; }
   }
 
+  .list {
+    position: relative;
+    margin-top: clamp(4rem, 8vw, 7rem);
+    border-top: 6px solid var(--navy-2);
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(4.5rem, 14vw, 13rem) 1fr auto;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 2rem);
+    padding-block: clamp(2rem, 4vw, 3.2rem);
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    transition: background 0.25s;
+  }
+  .row:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+  .row__num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(3rem, 1.5rem + 6vw, 9.4rem);
+    line-height: 1;
+    color: rgb(255 255 255 / 0.18);
+    transition: color 0.25s;
+  }
+  .row__num::before {
+    content: attr(data-n); /* numéro décoratif : texte généré, ignoré par les lecteurs d'écran */
+  }
+  .row:hover .row__num {
+    color: var(--pink);
+  }
+  .row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    color: rgb(255 255 255 / 0.7);
+    font-size: 1rem;
+  }
+  .row__badge {
+    padding: 0.15rem 0.8rem;
+    background: var(--white);
+    color: #000;
+    box-shadow: 5px 5px 0 var(--pink);
+  }
+  .row__title {
+    margin-top: 0.6rem;
+    font-size: clamp(2.2rem, 1.2rem + 4vw, 5.5rem);
+    letter-spacing: -0.01em;
+  }
+  .row__title a {
+    text-decoration: none;
+  }
+  .row__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0; /* toute la ligne est cliquable */
+  }
+  .row__resume {
+    margin-top: 0.6rem;
+    font-weight: 700;
+    font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.6rem);
+    color: rgb(255 255 255 / 0.85);
+  }
+  .row__skills {
+    margin-top: 1rem;
+  }
+  .row__plus {
+    width: clamp(36px, 4vw, 56px);
+    color: rgb(255 255 255 / 0.4);
+    transition: transform 0.3s var(--ease-pop), color 0.25s;
+  }
+  .row:hover .row__plus {
+    color: var(--white);
+    transform: rotate(90deg);
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .row__num {
+      font-size: 1.6rem;
+      color: var(--pink);
+    }
+    .row__plus {
+      display: none;
+    }
+  }
 </style>
