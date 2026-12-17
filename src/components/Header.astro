@@ -1,7 +1,7 @@
 ---
 /**
  * En-tête : logo cartouche « LB » (composant Logo) + onglets façon classeur (maquette Figma).
- * L'onglet de la page en cours reçoit aria-current="page" et un style actif.
+ * L'onglet de la page en cours reçoit aria-current="page" (sans changement visuel : l'en-tête est identique sur toutes les pages).
  */
 import { NAV } from '@/data/site';
 import NavIcon from './NavIcon.astro';
@@ -24,7 +24,7 @@ const isActive = (href: string) => path.startsWith(href);
         {NAV.map((item) => (
           <li>
             <a
-              class:list={['tab', { 'tab--active': isActive(item.href) }]}
+              class="tab"
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
             >
@@ -128,7 +128,7 @@ const isActive = (href: string) => path.startsWith(href);
     transform: translateY(-4px);
   }
   /* au survol, l'onglet se soulève mais reste accroché au trait : un pan de même couleur comble le vide */
-  .tab:hover:not(.tab--active)::after {
+  .tab:hover::after {
     content: '';
     position: absolute;
     left: 0;
@@ -137,21 +137,6 @@ const isActive = (href: string) => path.startsWith(href);
     z-index: -1; /* derrière le texte et l'icône */
     bottom: -5px; /* descend 1 px sous la position de repos : pas de fente, même avec un zoom fractionnaire */
     background: inherit;
-  }
-  /* Les trois onglets sont blancs ; l'onglet actif est rose et se fond dans le trait */
-  .tab--active {
-    background: var(--pink-light);
-    font-weight: 700;
-  }
-  /* prolonge l'onglet actif sur le trait rose : il s'y fond, comme un onglet de classeur ouvert */
-  .tab--active::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -5px;
-    height: 5px;
-    background: var(--pink-light);
   }
   /* icône « autocollant » : pastille blanche, bordure bleu nuit et ombre bleue décalée (comme les étiquettes du site) */
   .tab__icon {
@@ -176,10 +161,6 @@ const isActive = (href: string) => path.startsWith(href);
     .header__inner {
       padding: 0.6rem 1rem 0;
       border-bottom-width: 4px;
-    }
-    .tab--active::after {
-      bottom: -4px;
-      height: 4px;
     }
     .tab {
       padding: 0.45rem 0.7rem 0.55rem;
