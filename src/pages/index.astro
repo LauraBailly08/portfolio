@@ -10,7 +10,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Tag from '@/components/Tag.astro';
-import ProjetCard from '@/components/ProjetCard.astro';
+import CarteJaquette from '@/components/CarteJaquette.astro';
 import heroFond from '@/assets/hero/fond-v3.png';
 import trait1 from '@/assets/hero/trait-1.png';
 import trait2 from '@/assets/hero/trait-2.png';
@@ -111,7 +111,7 @@ const aLaUne = A_LA_UNE.map((id) => tous.find((p) => p.id === id)!);
     <Tag as="h2" id="projets-titre" inclinaison={-3} class="projets__title">À la une</Tag>
     <ul class="projets__grid">
       {aLaUne.map((p) => (
-        <li><ProjetCard projet={p} niveau="h3" /></li>
+        <li><CarteJaquette projet={p} /></li>
       ))}
     </ul>
     <p class="projets__all">

@@ -1,0 +1,218 @@
+---
+/**
+ * CARTE JAQUETTE (style « menu 3DS » du carrousel du 18 novembre) — version fixe, sans défilement.
+ * Utilisée pour les projets à la une sur l'accueil : même esthétique que la jaquette du carrousel,
+ * le sélecteur bleu (4 coins) apparaît au survol ou au focus clavier.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  projet: CollectionEntry<'projets'>;
+}
+const { projet } = Astro.props;
+const d = projet.data;
+---
+
+<a
+  class="carte"
+  href={`/projets/${projet.id}/`}
+  aria-label={`${d.titre} — ${d.type}, ${d.annee}. Voir l’étude de cas`}
+>
+  <span class="carte__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span class="carte__in">
+    <span class="carte__top">
+      <span class="carte__type">{d.typeCourt}</span>
+      <span class="carte__num" aria-hidden="true">{d.numero}</span>
+    </span>
+    <span class="carte__cover" style={`--fond:${d.jaquetteFond}`}>
+      <Image
+        src={d.jaquette}
+        alt=""
+        class:list={['carte__visual', `carte__visual--${d.jaquetteFit}`]}
+        widths={[240, 480]}
+        sizes="(max-width: 760px) 90vw, 30vw"
+      />
+    </span>
+    <span class="carte__name">{d.titre}</span>
+    <span class="carte__foot">
+      <span class="carte__year">{d.annee}</span>
+      <span class="carte__cta">Voir le projet <span aria-hidden="true">→</span></span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .carte {
+    position: relative;
+    display: block;
+    container-type: inline-size;
+    aspect-ratio: 340 / 330;
+    border-radius: var(--radius-card);
+    background: linear-gradient(160deg, #fad1da 38%, #947c81 100%);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.3);
+    transition: transform 0.3s var(--ease-pop), box-shadow 0.25s;
+  }
+  .carte:hover,
+  .carte:focus-visible {
+    transform: translateY(-12px);
+    box-shadow: 0 22px 36px rgb(0 0 0 / 0.45);
+  }
+  .carte:focus-visible {
+    outline: none; /* le sélecteur bleu sert d'indicateur de focus */
+  }
+  .carte__in {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5cqi;
+    padding: 6cqi;
+  }
+  .carte__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .carte__type {
+    padding: 0.25em 0.7em;
+    background: var(--white);
+    border-radius: 6px;
+    color: #72243e;
+    font-family: var(--font-mono);
+    font-size: max(12px, 4.4cqi);
+  }
+  .carte__num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11cqi;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .carte__cover {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 4cqi;
+    background: var(--fond, #fff);
+    box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.08);
+  }
+  .carte__visual {
+    transition: transform 0.35s var(--ease-pop);
+  }
+  .carte__visual--contain {
+    width: 62%;
+    height: 82%;
+    object-fit: contain;
+    border-radius: 2cqi;
+  }
+  .carte__visual--cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .carte:hover .carte__visual,
+  .carte:focus-visible .carte__visual {
+    transform: scale(1.05);
+  }
+  .carte__name {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: 8.4cqi;
+    line-height: 1;
+  }
+  .carte__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: -1.5cqi;
+  }
+  .carte__year {
+    color: #72243e;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: max(12px, 4.8cqi);
+  }
+  .carte__cta {
+    padding: 0.35em 0.8em;
+    background: var(--ink);
+    border-radius: 999px;
+    color: var(--white);
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: max(12px, 4.4cqi);
+    transition: background-color 0.2s;
+  }
+  .carte:hover .carte__cta,
+  .carte:focus-visible .carte__cta {
+    background: var(--blue-glow);
+  }
+
+  /* Sélecteur 3DS : 4 coins arrondis bleus qui pulsent au survol */
+  .carte__corners {
+    position: absolute;
+    inset: -18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .carte:hover .carte__corners,
+  .carte:focus-visible .carte__corners {
+    opacity: 1;
+    animation: carte-pulse 1.1s ease-in-out infinite;
+  }
+  .carte__corners i {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border: 9px solid #6f9cf0;
+  }
+  .carte__corners i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 18px;
+  }
+  .carte__corners i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: 18px;
+  }
+  .carte__corners i:nth-child(3) {
+    bottom: 0;
+    right: 0;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: 18px;
+  }
+  .carte__corners i:nth-child(4) {
+    bottom: 0;
+    left: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom-left-radius: 18px;
+  }
+  @keyframes carte-pulse {
+    50% {
+      transform: scale(1.035);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .carte__corners,
+    .carte__visual {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
