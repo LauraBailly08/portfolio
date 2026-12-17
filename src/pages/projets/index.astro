@@ -7,7 +7,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Tag from '@/components/Tag.astro';
 import Carousel3DS from '@/components/Carousel3DS.astro';
-import ProjetCard from '@/components/ProjetCard.astro';
 import AsciiEtoile from '@/components/AsciiEtoile.astro';
 
 const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b.data.ordre);
@@ -37,10 +36,13 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
       </div>
     </header>
 
-    <!-- Vue 1 : carrousel + liste détaillée -->
+    <!-- Vue 1 : carrousel seul -->
     <div data-vue-panneau="carrousel">
     <Carousel3DS projets={projets} titreId="projets-titre" />
+    </div>
 
+    <!-- Vue 2 : grille (liste détaillée des projets) -->
+    <div data-vue-panneau="grille" hidden>
     <section class="list" aria-labelledby="liste-titre">
       <h2 id="liste-titre" class="sr-only">Liste des projets</h2>
       <ol class="rows">
@@ -69,16 +71,6 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
       </ol>
     </section>
     </div>
-
-    <!-- Vue 2 : grille de cartes -->
-    <section class="grille" data-vue-panneau="grille" aria-labelledby="grille-titre" hidden>
-      <h2 id="grille-titre" class="sr-only">Grille des projets</h2>
-      <ul class="grille__liste">
-        {projets.map((p) => (
-          <li><ProjetCard projet={p} niveau="h3" /></li>
-        ))}
-      </ul>
-    </section>
   </div>
 </BaseLayout>
 
@@ -122,6 +114,7 @@ const projets = (await getCollection('projets')).sort((a, b) => a.data.ordre - b
   }
   .page__head {
     position: relative;
+    z-index: 5; /* au-dessus de la bulle du carrousel (z-index 4) : le choix Carrousel / Grille reste cliquable */
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
